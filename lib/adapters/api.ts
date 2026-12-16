@@ -69,7 +69,7 @@ export class APIAdapter implements AgenticAdapter {
     }
 
     try {
-      const response = await fetch(`/api/agents/${contextId}/messages`);
+      const response = await fetch(`/api/agents/${contextId}/messages`, { cache: 'no-store' });
       if (!response.ok) {
         throw new Error(`API error: ${response.statusText}`);
       }

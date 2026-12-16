@@ -83,6 +83,35 @@ Use this file to remember important context about this agent and its users.
 
       stmt.run(jid, name, folder, trigger || '', addedAt, requiresTrigger);
 
+      // Write IPC task file so NanoClaw picks up the new group without a restart
+      try {
+        const dataDir = process.env.NANOCLAW_DATA_DIR || '/workspace/project/data';
+        const ipcTasksDir = path.join(dataDir, 'ipc', 'main', 'tasks');
+        await fs.mkdir(ipcTasksDir, { recursive: true });
+        const ipcFile = path.join(ipcTasksDir, `register_${Date.now()}.json`);
+        await fs.writeFile(
+          ipcFile,
+          JSON.stringify({
+            type: 'register_group',
+            jid,
+            name,
+            folder,
+            trigger: trigger || '@Nano',
+            requiresTrigger: requiresTrigger !== 0,
+            containerConfig: {
+              additionalMounts: [
+                { hostPath: '~/data', containerPath: 'data', readonly: false },
+              ],
+            },
+            timestamp: addedAt,
+          }),
+          'utf-8',
+        );
+      } catch (ipcError) {
+        // Non-fatal: group is already registered in DB, NanoClaw will pick it up on restart
+        console.error('Failed to write IPC task file:', ipcError);
+      }
+
       db.close();
 
       return NextResponse.json({

@@ -30,8 +30,9 @@ export function MessageContent({ content, className = '' }: MessageContentProps)
           em: ({ children }) => <em className="italic">{children}</em>,
 
           // Code
-          code: ({ inline, children, ...props }: any) => {
-            if (inline) {
+          code: ({ className, children, ...props }: any) => {
+            const isBlock = className && /language-/.test(className);
+            if (!isBlock) {
               return (
                 <code className="px-1.5 py-0.5 rounded bg-muted text-[0.9em] font-mono border border-border/30 whitespace-nowrap" {...props}>
                   {children}
@@ -39,7 +40,7 @@ export function MessageContent({ content, className = '' }: MessageContentProps)
               );
             }
             return (
-              <code className="block px-3 py-2 rounded bg-muted font-mono text-xs border border-border/30 overflow-x-auto" {...props}>
+              <code className={`block px-3 py-2 rounded bg-muted font-mono text-xs border border-border/30 overflow-x-auto ${className}`} {...props}>
                 {children}
               </code>
             );

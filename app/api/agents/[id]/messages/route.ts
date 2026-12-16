@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
 import { NanoClawAdapter } from '@/lib/adapters/nanoclaw';
 
+export const dynamic = 'force-dynamic';
+
 let adapter: NanoClawAdapter | null = null;
 
 async function getAdapter() {
